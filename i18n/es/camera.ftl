@@ -17,7 +17,7 @@ filters-title = Filtros
 settings-title = Ajustes
 settings-appearance = Apariencia
 settings-theme = Tema
-match-desktop = Coincidir con el escritorio
+match-desktop = Coincidir con Escritorio
 dark = Oscuro
 light = Claro
 settings-video = Vídeo
@@ -151,7 +151,7 @@ insights-recording-capture = Hilo de captura
 insights-recording-channel = Canal
 insights-recording-fps = FPS efectivo
 insights-recording-delay = Retardo de proceso
-insights-audio-device = Unidad
+insights-audio-device = Dispositivo
 insights-audio = Sonido
 insights-audio-node = Nodo
 insights-audio-recording = Grabando
@@ -182,7 +182,7 @@ action-photo-snapshot = Foto durante grabación
 action-toggle-settings = Abrir ajustes
 action-next-mode = Modo siguiente
 action-prev-mode = Modo anterior
-action-toggle-ui-chrome = Conmutar interfaz
+action-toggle-ui-chrome = Alternar interfaz
 action-zoom-in = Ampliar
 action-zoom-out = Reducir
 action-reset-zoom = Restablecer zoom
@@ -233,3 +233,107 @@ desktop-keywords = cámara;webcam;foto;vídeo;
 metainfo-summary = Cámara para fotos, vídeos y códigos QR
 metainfo-feature-controls = Controles manuales: exposición, ISO, velocidad de obturación, enfoque y balance de blancos
 metainfo-feature-filters = 14 filtros creativos; { filter-mono }, { filter-sepia }, { filter-vivid }, { filter-noir }, { filter-pencil }, y más
+toggle-motion-on = MOVIMIENTO ACTIVADO
+toggle-motion-off = MOVIMIENTO APAGADO
+toggle-hdr-on = HDR ENCENDIDO
+toggle-hdr-off = HDR APAGADO
+mode-timelapse = Cámara rápida
+recording-error-body =
+    El codificador de vídeo "{ $encoder }" falló o dejó de responder.
+
+    Reinicie su dispositivo. Tras reiniciarlo, seleccione un codificador de vídeo diferente en Ajustes > Vídeo antes de volver a grabar.
+
+    En el caso de los codificadores de hardware, es probable que se trate de un error del kernel de Linux o del controlador del dispositivo. Por favor, informe del problema a los responsables del mantenimiento de su dispositivo e incluya el nombre del codificador y los detalles del error.
+
+    La grabación podría estar incompleta.
+
+    Error: { $error }
+shutdown-pending-saves =
+    { $count ->
+        [0] Finalización del apagado
+        [one] 1 guardado pendiente de foto/vídeo
+       *[other] { $count } guardados pendientes de foto/vídeo
+    }
+settings-controls-position-description = Sitúa los controles de captura en el borde inferior, izquierdo o derecho. Al moverlos hacia la izquierda o la derecha, la barra de título se desplaza al borde opuesto sin rotar la vista previa de la cámara.
+settings-overlay-effect = Efecto superposición
+settings-overlay-effect-description = Cómo se superponen los controles a la vista previa. El efecto de cristal esmerilado difumina la vista previa que hay detrás, lo que consume más GPU.
+overlay-effect-frosted = Vidrio esmerilado
+settings-default-mode-description = Modo de cámara que se utilizará al iniciar la aplicación
+settings-motion-photo = Fotografía en movimiento
+settings-motion-photo-description = Almacena continuamente en memoria un vídeo corto con el codificador de vídeo seleccionado. Guarda fotos JPEG/AVIF con 1,25 segundos antes y después del obturador. No disponible para PNG/DNG; tu preferencia se conserva al cambiar de formato.
+settings-audio-encoder-description = Se aplica únicamente a grabaciones de vídeo. Las fotos en movimiento siempre utilizan AAC, tal como lo exige la especificación de Fotos en Movimiento de Android.
+settings-mirror-captures-description = Aplica el mismo volteo horizontal a las fotos, vídeos y secuencias de lapso de tiempo guardados
+settings-haptic-feedback-description = Vibrar al capturar, cambio de modo y cambio de cámara
+exposure-ev = EV
+exposure-time = Tiempo
+exposure-gain = Ganancia
+exposure-metering = Métrica
+exposure-auto-priority = Velocidad de fotogramas variable
+exposure-backlight = Luz de fondo
+color-sharpness = Nitidez
+ptz-tilt = Inclinación
+privacy-cover-closed = La cubierta de privacidad está cerrada
+privacy-cover-hint = Abra la tapa de privacidad para usar la cámara
+burst-mode-hold-steady = Mantén la calma…
+burst-mode-frames = { $captured }/{ $total } fotogramas
+settings-photo-format = Formato de salida
+settings-photo-format-description = Formato de archivo para fotos guardadas. JPEG y AVIF son formatos con pérdida, PNG es un formato sin pérdida, DNG conserva los datos sin procesar para su edición.
+settings-hdr-plus = HDR+ (experimental)
+settings-hdr-plus-description = Captura de múltiples fotogramas para obtener mejores fotos con poca luz y un mayor rango dinámico. La selección automática del número de fotogramas se basa en el brillo de la escena.
+settings-save-burst-raw = Guarda los fotogramas de ráfaga sin procesar
+settings-save-burst-raw-description = Guarda los fotogramas individuales de la ráfaga como archivos DNG junto con las fotos HDR+. Útil para la depuración o el reprocesamiento.
+settings-composition-guide = Guía de composición
+settings-composition-guide-description = Superponga líneas guía en la vista previa de la cámara para encuadrar
+guide-rule-of-thirds = Regla de Tercios
+guide-phi-grid = Red Phi
+insights-decoder-chain = Cadena de reserva del decodificador
+insights-stream-combined = Vista previa + Captura de flujo
+insights-frame-latency = Latencia de fotograma
+insights-frame-size-decoded = Tamaño de fotograma
+insights-gpu-upload-time = Tiempo de carga de GPU
+insights-gpu-upload-bandwidth = Ancho de banda de subida de GPU
+insights-format-source = Origen
+insights-cpu-decode-time = Tiempo de decodificación de la CPU
+insights-format-wgpu = Procesamiento de GPU
+insights-pipeline-handler = Manipulador de conducto
+insights-libcamera-version = Versión de libcamera
+insights-mjpeg-decoder = Decodificador MJPEG
+insights-multistream-single = Flujo único
+insights-multistream-dual = Flujo dual
+insights-multistream-source-shared = Vista previa y Captura
+insights-multistream-source-separate = Vista previa / Captura
+insights-stream-preview = Flujo de vista previa
+insights-stream-capture = Flujo de captura
+insights-stream-pixel-format = Formato Pixelar
+insights-recording-pusher = Empujador de Aplsrc
+insights-recording-pts = PTS Actual
+insights-recording-pipeline = Conducto
+insights-meta-colour-gains = Ganancia B/N (R, A)
+insights-meta-black-level = Nivel Negro
+settings-timelapse = Cámara Rápida
+insights-capture-burst = Ráfaga de captura
+shortcut-category-pickers = Recolectores
+shortcut-category-display = Pantalla
+shortcut-category-zoom = Zoom y encuadre
+action-switch-camera = Cambiar de cámara
+action-toggle-focus-auto = Alterna auto foco
+action-toggle-flash = Alterna destello
+action-toggle-tools-menu = Alterna menú de herramientas
+action-toggle-exposure-picker = Alterna selector de exposición
+metainfo-caption-phone = Modo foto en un teléfono Linux
+action-toggle-color-picker = Alterna selector de color
+action-toggle-motor-picker = Alterna controles del motor
+action-toggle-format-picker = Alterna formato de recogedor
+action-toggle-filters = Alternar recogedor de filtro
+action-toggle-preview-fit = Alternar ajuste / relleno
+action-show-shortcuts = Mostrar atajos
+action-cycle-photo-aspect-ratio = Relación de aspecto de la foto del ciclo
+desktop-comment = Toma fotos, graba videos y escanea códigos QR
+insights-backend = Backend
+metainfo-description-intro = { camera } es una aplicación de cámara moderna para Linux, creada para escritorios y teléfonos por igual. Si necesita un snap una foto rápida, grabar un vídeo, o analizar un código QR, { camera } proporciona un interfaz limpio e intuitivo que no se interponga en tu camino.
+metainfo-description-usage = Tan solo abra la aplicación e inicie la captura de momentos. Añade filtros divertidos a tus fotos, escanea códigos QR para abrir enlaces o conectarte a la red wifi, o usa el modo de cámara virtual para lucir genial en las videollamadas con tu filtro favorito.
+metainfo-feature-capture = Captura de fotos y vídeos: alta calidad y aceleración por hardware
+metainfo-feature-modes = Modos de foto, modos de vídeo y lapso de tiempo, con temporizador y guías de composición
+metainfo-feature-qr = Escáner de código QR: abre enlaces, conexión por WiFi y mucho más
+metainfo-feature-virtual-camera = Cámara virtual: utiliza tu alimentación de cámara filtrada en llamadas de vídeo y otras apls
+metainfo-feature-multi-camera = Asistencia de multi‐cámara: intercambia fácilmente entre cámaras y micrófonos
