@@ -6,13 +6,9 @@
 
 |  |  |
 | :---: | :---: |
-| ![Modo de foto con menú de herramientas](preview-001.png)<br>**Modo de foto con menú de herramientas** | ![Photo mode on a Linux phone](preview-002.png)<br>**Photo mode on a Linux phone** |
+| ![Modo de foto con menú de herramientas](preview-001.png)<br>**Modo de foto con menú de herramientas** | ![Modo foto en un teléfono Linux](preview-002.png)<br>**Modo foto en un teléfono Linux** |
 | ![Selector de filtros](preview-003.png)<br>**Selector de filtros** | ![Grabación de vídeo en progreso](preview-004.png)<br>**Grabación de vídeo en progreso** |
 | ![Detección del código QR](preview-005.png)<br>**Detección del código QR** | ![Ajustes avanzados](preview-006.png)<br>**Ajustes avanzados** |
-
-> 1 of 6 captions are not translated into `es` yet
-> and are shown in English. Translations are welcome in
-> [`i18n/es/camera.ftl`](../../../i18n/es/camera.ftl).
 
 ---
 
