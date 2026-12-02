@@ -425,6 +425,46 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.12.0" date="2026-12-02">
+      <description>
+        <p>Release 1.12.0 includes the following changes:</p>
+        <ul>
+          <li>fix: add pipewire-tools to APK dependencies</li>
+          <li>chore(l10n): update translations</li>
+          <li>chore: regenerate preview screenshots</li>
+          <li>deps(cargo): bump the libcosmic group with 4 updates</li>
+          <li>deps(cargo): bump ashpd from 0.13.13 to 0.14.0</li>
+          <li>chore(l10n): update translations</li>
+          <li>deps(actions): bump peter-evans/create-pull-request from 8.1.1 to 8.1.3</li>
+          <li>deps(cargo): bump the rust-dependencies group across 1 directory with 2 updates</li>
+          <li>deps(cargo): bump the libcosmic group with 4 updates</li>
+          <li>deps(flatpak): update Freedesktop runtime to 26.08</li>
+          <li>deps(cargo): bump the libcosmic group with 4 updates</li>
+          <li>deps(cargo): bump the rust-dependencies group with 2 updates</li>
+          <li>deps(cargo): bump rfd from 0.17.2 to 0.18.0</li>
+          <li>chore(l10n): update translations</li>
+          <li>deps(cargo): bump the libcosmic group with 4 updates</li>
+          <li>deps(cargo): bump zbus from 6.2.1 to 6.3.0 in the rust-dependencies group across 1 directory</li>
+          <li>fix(flatpak): persist settings on fresh installations</li>
+          <li>chore(l10n): update translations</li>
+          <li>deps(cargo): bump the libcosmic group with 4 updates</li>
+          <li>chore(l10n): update translations</li>
+          <li>chore: regenerate preview screenshots</li>
+          <li>deps(cargo): bump the rust-dependencies group across 1 directory with 6 updates</li>
+          <li>chore: regenerate preview screenshots</li>
+          <li>deps(cargo): bump zbus from 6.4.0 to 6.5.0 in the rust-dependencies group</li>
+          <li>deps(cargo): bump ashpd from 0.14.1 to 0.14.3 in the rust-dependencies group</li>
+          <li>deps(cargo): bump the libcosmic group with 4 updates</li>
+          <li>chore(l10n): update translations</li>
+          <li>chore: regenerate preview screenshots</li>
+          <li>deps(cargo): bump the rust-dependencies group with 2 updates</li>
+          <li>deps(build): bump tomlkit from 0.15.2 to 0.15.3 in the python-build-dependencies group</li>
+          <li>chore(l10n): update translations</li>
+          <li>chore: regenerate preview screenshots</li>
+          <li>fix: support older libcamera location names</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.11.0" date="2026-11-06">
       <description>
         <p>Release 1.11.0 includes the following changes:</p>
