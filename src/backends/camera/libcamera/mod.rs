@@ -336,6 +336,17 @@ fn query_camera_formats(
     formats
 }
 
+/// Use the stable property values: libcamera 0.8 renamed CameraFront,
+/// CameraBack and CameraExternal to Front, Back and External.
+fn camera_location_name(location: libcamera::properties::Location) -> Option<String> {
+    match i32::from(location) {
+        0 => Some("front".to_string()),
+        1 => Some("back".to_string()),
+        2 => Some("external".to_string()),
+        _ => None,
+    }
+}
+
 impl LibcameraBackend {
     /// Refresh PipeWire on every poll, but only reprobe native devices after
     /// the kernel video-node topology changes. Explicit enumeration stays fresh.
@@ -406,11 +417,7 @@ impl LibcameraBackend {
             let camera_location = props
                 .get::<libcamera::properties::Location>()
                 .ok()
-                .map(|l| match l {
-                    libcamera::properties::Location::Front => "front".to_string(),
-                    libcamera::properties::Location::Back => "back".to_string(),
-                    libcamera::properties::Location::External => "external".to_string(),
-                })
+                .and_then(camera_location_name)
                 .or(dt.location);
 
             // Get rotation from libcamera properties, fall back to device tree
@@ -659,6 +666,19 @@ pub fn create_pipeline(
 #[cfg(test)]
 mod tests {
     use super::detect_pipeline_handler;
+
+    #[test]
+    fn location_names_use_version_independent_property_values() {
+        // Construct the binding's actual enum without depending on the
+        // CameraFront/Front variant names selected for the system libcamera.
+        for (value, expected) in [(0, "front"), (1, "back"), (2, "external")] {
+            let location = libcamera::properties::Location::try_from(value).unwrap();
+            assert_eq!(
+                super::camera_location_name(location).as_deref(),
+                Some(expected)
+            );
+        }
+    }
 
     #[test]
     #[ignore = "requires an idle PipeWire fallback camera"]
