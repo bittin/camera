@@ -317,3 +317,22 @@ insights-v4l2-active-in-backend = Aktywny w { $backend }
 insights-v4l2-not-in-backend = Niedostępny w { $backend }
 insights-frame-copy-time = Czas kopiowania buforowania ramki
 insights-preview-delivery-drops = Gwałtowny spadek płynności aparatu
+toggle-flash-on = LAMPA B. WŁ
+toggle-flash-off = LAMPA B. WYŁ
+toggle-motion-on = TRYB AKCJI WŁ
+toggle-motion-off = TRYB AKCJI WYŁ
+toggle-hdr-on = HDR WŁ
+toggle-hdr-off = HDR WYŁ
+recording-error-title = Nieudane enkodowanie filmu
+recording-error-automatic = Automatyczny enkoder filmu
+recording-error-body =
+    Enkoder "{ $encoder }" filmu zawiódł lub przestał odpowiadać.
+
+    Uruchom ponownie swoje urządzenie. Po ponownym uruchomieniu, wybierz inny enkoder w Ustawienia > Film przed ponownym nagrywaniem.
+
+    Dla sprzętowych enkoderów, to jest prawdopodobnie albo błąd kernela Linuxowego, albo błąd sterownika urządzenia. Zgłoś błąd opiekunowi sterownika i zawrzyj w nim nazwę enkodera i szczegóły błędu.
+
+    Nagranie może być niekompletne.
+
+    Błąd: { $error }
+recording-error-dismiss = Odrzuć
