@@ -198,6 +198,7 @@
   </replaces>
   <url type="homepage">https://github.com/cosmic-utils/cosmic-ext-camera</url>
   <url type="bugtracker">https://github.com/cosmic-utils/cosmic-ext-camera/issues</url>
+  <url type="donation">https://github.com/sponsors/FreddyFunk</url>
   <url type="vcs-browser">https://github.com/cosmic-utils/cosmic-ext-camera</url>
   <developer id="io.github.cosmic_utils">
     <name>Frederic Laing</name>
