@@ -2,17 +2,13 @@
 
 # Kamera (tr)
 
-*Camera for photos, videos and QR codes.*
+*Fotoğraflar, videolar ve QR kodları için kamera.*
 
 |  |  |
 | :---: | :---: |
-| ![Photo mode with tools menu](preview-001.png)<br>**Photo mode with tools menu** | ![Photo mode on a Linux phone](preview-002.png)<br>**Photo mode on a Linux phone** |
-| ![Filter picker](preview-003.png)<br>**Filter picker** | ![Video recording in progress](preview-004.png)<br>**Video recording in progress** |
-| ![QR code detection](preview-005.png)<br>**QR code detection** | ![Advanced settings](preview-006.png)<br>**Advanced settings** |
-
-> 6 of 6 captions are not translated into `tr` yet
-> and are shown in English. Translations are welcome in
-> [`i18n/tr/camera.ftl`](../../../i18n/tr/camera.ftl).
+| ![Araçlar menüsüyle fotoğraf modu](preview-001.png)<br>**Araçlar menüsüyle fotoğraf modu** | ![Bir Linux telefonda fotoğraf modu](preview-002.png)<br>**Bir Linux telefonda fotoğraf modu** |
+| ![Filtre seçici](preview-003.png)<br>**Filtre seçici** | ![Video kaydı sürüyor](preview-004.png)<br>**Video kaydı sürüyor** |
+| ![QR kod algılama](preview-005.png)<br>**QR kod algılama** | ![Gelişmiş ayarlar](preview-006.png)<br>**Gelişmiş ayarlar** |
 
 ---
 
