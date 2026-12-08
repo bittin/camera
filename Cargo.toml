@@ -117,7 +117,7 @@ opt-level = 1
 
 [dev-dependencies]
 log = "0.4.35"
-naga = { version = "30.0.1", features = ["wgsl-in"] }
+naga = { version = "31.0.1", features = ["wgsl-in"] }
 
 # Upstream 0.8.0 includes these bindings; retain the fork overrides for reference.
 # [patch.crates-io]
