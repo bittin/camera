@@ -1150,17 +1150,13 @@ impl AppModel {
             } else {
                 std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0))
             };
-            let center = crate::app::bottom_bar::slide_h::SlidePrimer::new(
-                center,
-                std::sync::Arc::clone(&slide),
-            )
-            .into();
-            crate::app::bottom_bar::three_col_row(
+            let row = crate::app::bottom_bar::three_col_row(
                 SlideH::new(left, std::sync::Arc::clone(&slide), 1.0).into(),
                 center,
-                SlideH::new(right, slide, -1.0).into(),
+                SlideH::new(right, std::sync::Arc::clone(&slide), -1.0).into(),
                 [spacing.space_xs, spacing.space_m],
-            )
+            );
+            crate::app::bottom_bar::slide_h::SlidePrimer::new(row, slide).into()
         }
     }
 
