@@ -2,13 +2,12 @@
 
 //! Insights drawer view for displaying diagnostic information
 
-use crate::app::state::{AppModel, ContextPage, Message};
+use crate::app::state::{AppModel, Message};
 use crate::fl;
 use cosmic::Element;
-use cosmic::app::context_drawer;
 use cosmic::iced::advanced::text::Wrapping;
 use cosmic::iced::{Alignment, Length};
-use cosmic::widget;
+use cosmic::widget::{self, ContextDrawer};
 
 use super::types::FallbackState;
 
@@ -132,7 +131,7 @@ impl AppModel {
     /// Create the insights view for the context drawer
     ///
     /// Shows pipeline information, performance metrics, and format capabilities.
-    pub fn insights_view(&self) -> context_drawer::ContextDrawer<'_, Message> {
+    pub fn insights_view(&self) -> ContextDrawer<'_, Message> {
         // Capture buttons row at the top
         let capture_buttons: Element<'_, Message> = widget::Row::new()
             .push(
@@ -191,7 +190,7 @@ impl AppModel {
 
         let content: Element<'_, Message> = widget::settings::view_column(sections).into();
 
-        context_drawer::context_drawer(content, Message::ToggleContextPage(ContextPage::Insights))
+        widget::context_drawer(content, Message::CloseContextDrawer)
             .title(fl!("insights-title"))
             .actions(self.settings_back_button())
     }

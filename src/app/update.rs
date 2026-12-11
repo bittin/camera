@@ -115,6 +115,10 @@ impl AppModel {
             // ===== UI Navigation =====
             Message::LaunchUrl(url) => self.handle_launch_url(url),
             Message::ToggleContextPage(page) => self.handle_toggle_context_page(page),
+            Message::CloseContextDrawer => {
+                self.handle_close_context_drawer();
+                Task::none()
+            }
             Message::OpenSettingsPage(page) => self.handle_open_settings_page(page),
             Message::ToggleFormatPicker => self.handle_toggle_format_picker(),
             Message::CloseFormatPicker => self.handle_close_format_picker(),
@@ -473,7 +477,9 @@ impl AppModel {
             // ===== Keyboard shortcuts =====
             Message::OpenKeyBindingsPage => {
                 self.context_page = ContextPage::KeyBindings;
-                self.core.window.show_context = true;
+                if !self.core.show_context() {
+                    self.core.set_show_context(true);
+                }
                 Task::none()
             }
             Message::Escape => self.on_escape(),
@@ -636,7 +642,7 @@ mod shutdown_tests {
         ] {
             assert!(cosmic::iced::runtime::task::into_stream(model.update(message)).is_none());
         }
-        assert!(!model.core.window.show_context);
+        assert!(!model.core.show_context());
         assert!(!model.tools_menu_visible);
         assert!(!model.format_picker_visible);
         assert_eq!(model.mode, mode);

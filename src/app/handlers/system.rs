@@ -154,7 +154,7 @@ impl AppModel {
         }
 
         // Close the filter drawer after selection
-        self.core.window.show_context = false;
+        self.handle_close_context_drawer();
 
         Task::none()
     }
@@ -1378,7 +1378,7 @@ mod tests {
         assert!(model.current_audio_levels().is_none());
         // No probe is started for a closed settings drawer, even with audio enabled.
         model.config.record_audio = true;
-        model.core.window.show_context = false;
+        model.core.set_show_context(false);
         model.sync_audio_probe();
         assert!(model.audio_probe.is_none());
     }

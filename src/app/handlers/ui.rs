@@ -40,18 +40,8 @@ impl<T> Operation<T> for ResetScroll {
 
 /// Reset the context drawer's scroll position to the top.
 ///
-/// libcosmic renders every context-drawer page inside one shared, id-less
-/// scrollable, so switching pages otherwise inherits the previous page's
-/// offset. There is no id to target with `scrollable::scroll_to`, hence the
-/// bare `Operation`.
-///
-/// The reset is deliberately unscoped (resets every scrollable it visits). In
-/// condensed windows — e.g. on a phone — the drawer is rendered as an iced
-/// overlay, which iced operates in a pass separate from the base widget tree.
-/// Scoping to the `COSMIC_context_drawer` container id only works in the base
-/// pass, so it would miss the overlay drawer. Resetting everything is safe
-/// because this only runs on drawer navigation, when the drawer scrollable is
-/// the only one that matters.
+/// Drawer pages share the same scrollable widget slot. Reset its offset, and
+/// any nested scrollables, when navigating to a different page.
 fn reset_context_drawer_scroll() -> Task<cosmic::Action<Message>> {
     cosmic::iced::runtime::task::widget(ResetScroll)
 }
@@ -62,8 +52,16 @@ impl AppModel {
     // =========================================================================
 
     fn dismiss_keybind_recording_if_inactive(&mut self) {
-        if self.context_page != ContextPage::KeyBindings || !self.core.window.show_context {
+        if self.context_page != ContextPage::KeyBindings || !self.core.show_context() {
             self.recording_keybind = None;
+        }
+    }
+
+    pub(crate) fn handle_close_context_drawer(&mut self) {
+        if self.core.show_context() {
+            self.core.set_show_context(false);
+            self.dismiss_keybind_recording_if_inactive();
+            self.sync_audio_probe();
         }
     }
 
@@ -84,24 +82,22 @@ impl AppModel {
         // Close tools menu when opening a context page
         self.tools_menu_visible = false;
 
-        if self.context_page == context_page {
-            self.core.window.show_context = !self.core.window.show_context;
-        } else {
-            self.context_page = context_page;
-            self.core.window.show_context = true;
+        if self.context_page == context_page && self.core.show_context() {
+            self.handle_close_context_drawer();
+            return Task::none();
+        }
+        self.context_page = context_page;
+        if !self.core.show_context() {
+            self.core.set_show_context(true);
         }
         // The Settings drawer always opens at its top-level category menu.
-        if context_page == ContextPage::Settings && self.core.window.show_context {
+        if context_page == ContextPage::Settings {
             self.settings_page = SettingsPage::Root;
         }
         self.dismiss_keybind_recording_if_inactive();
         self.sync_audio_probe();
         // Reset the shared drawer scrollable so the new page starts at the top.
-        if self.core.window.show_context {
-            reset_context_drawer_scroll()
-        } else {
-            Task::none()
-        }
+        reset_context_drawer_scroll()
     }
 
     /// Close all picker overlays
@@ -141,11 +137,7 @@ impl AppModel {
 
         if self.ui_hidden {
             self.close_all_pickers();
-            if self.core.window.show_context {
-                self.core.window.show_context = false;
-                self.dismiss_keybind_recording_if_inactive();
-                self.sync_audio_probe();
-            }
+            self.handle_close_context_drawer();
         }
 
         info!(hidden = self.ui_hidden, "UI chrome toggled");
@@ -198,7 +190,9 @@ impl AppModel {
         // Sub-pages live inside the Settings drawer, so ensure it is the active
         // context page — this also lets Insights/Shortcuts back-navigate here.
         self.context_page = ContextPage::Settings;
-        self.core.window.show_context = true;
+        if !self.core.show_context() {
+            self.core.set_show_context(true);
+        }
         self.settings_page = page;
         self.dismiss_keybind_recording_if_inactive();
         self.sync_audio_probe();
@@ -218,6 +212,23 @@ mod tests {
             captured: None,
             conflict_with: None,
         }
+    }
+
+    #[test]
+    fn closing_native_drawer_twice_does_not_reopen_it() {
+        gstreamer::init().unwrap();
+        let mut app = AppModel::default();
+
+        drop(app.handle_toggle_context_page(ContextPage::Settings));
+        assert!(app.core.show_context());
+
+        drop(app.handle_toggle_context_page(ContextPage::Filters));
+        assert!(app.core.show_context());
+        assert_eq!(app.context_page, ContextPage::Filters);
+
+        drop(app.update(Message::CloseContextDrawer));
+        drop(app.update(Message::CloseContextDrawer));
+        assert!(!app.core.show_context());
     }
 
     #[test]
@@ -242,9 +253,9 @@ mod tests {
             recording_keybind: Some(recording_state()),
             ..AppModel::default()
         };
-        app.core.window.show_context = true;
+        app.core.set_show_context(true);
 
-        drop(app.handle_toggle_context_page(ContextPage::KeyBindings));
+        drop(app.update(Message::CloseContextDrawer));
 
         assert!(app.recording_keybind.is_none());
     }
@@ -257,7 +268,7 @@ mod tests {
             recording_keybind: Some(recording_state()),
             ..AppModel::default()
         };
-        app.core.window.show_context = true;
+        app.core.set_show_context(true);
 
         drop(app.handle_toggle_ui_chrome());
 

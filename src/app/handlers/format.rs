@@ -162,9 +162,8 @@ impl AppModel {
         // Close the filter drawer if switching to a mode that doesn't support it
         if mode == CameraMode::Virtual
             && self.context_page == crate::app::state::ContextPage::Filters
-            && self.core.window.show_context
         {
-            self.core.window.show_context = false;
+            self.handle_close_context_drawer();
         }
 
         // Select format from cached data — never blocks on hardware.

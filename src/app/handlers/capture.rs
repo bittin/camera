@@ -1514,7 +1514,10 @@ impl AppModel {
         }
         self.pending_close = true;
         self.current_frame = None;
-        self.core.window.show_context = false;
+        self.handle_close_context_drawer();
+        // The template keeps the drawer mounted during its normal exit slide.
+        // During save drain, bypass it so only the progress view remains.
+        self.core.window.use_template = false;
         self.tools_menu_visible = false;
         self.format_picker_visible = false;
         self.exposure_picker_visible = false;
@@ -4265,7 +4268,7 @@ mod tests {
     async fn shutdown_hides_preview_and_all_interactive_surfaces_immediately() {
         let mut model = shutdown_model();
         pending_photo(&mut model, 1);
-        model.core.window.show_context = true;
+        model.core.set_show_context(true);
         model.tools_menu_visible = true;
         model.format_picker_visible = true;
         model.exposure_picker_visible = true;
@@ -4277,7 +4280,8 @@ mod tests {
             model.current_frame.is_none(),
             "never present a live/frozen frame during drain"
         );
-        assert!(!model.core.window.show_context);
+        assert!(!model.core.show_context());
+        assert!(!model.core.window.use_template);
         assert!(!model.tools_menu_visible);
         assert!(!model.format_picker_visible);
         assert!(!model.exposure_picker_visible);

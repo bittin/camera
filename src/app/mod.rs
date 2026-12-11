@@ -264,6 +264,19 @@ impl AppModel {
     }
 }
 
+fn configure_camera_window(core: &mut cosmic::Core, is_cosmic_desktop: bool) {
+    // The template owns the drawer's animation and its redraw scheduling.
+    core.window.use_template = true;
+    core.window.context_is_overlay = true;
+    core.window.content_container = false;
+    core.window.show_headerbar = false;
+    // Other compositors do not clip the full-bleed preview to the template's
+    // rounded border. Give the frame matching square corners there.
+    if !is_cosmic_desktop {
+        core.window.sharp_corners = true;
+    }
+}
+
 impl cosmic::Application for AppModel {
     /// The async executor that will be used to run your application's commands.
     type Executor = cosmic::executor::Default;
@@ -667,16 +680,7 @@ impl cosmic::Application for AppModel {
             insights: Default::default(),
         };
 
-        // Make context drawer overlay the content instead of reserving space
-        app.core.window.context_is_overlay = true;
-        // Disable content container to prevent layout gaps
-        app.core.window.content_container = false;
-        // Always hide headerbar — custom window controls are in the top bar overlay
-        app.core.window.show_headerbar = false;
-        // libcosmic's template paints a rounded border but only clips the surface
-        // through COSMIC's corner-radius protocol. On other compositors our
-        // full-bleed preview remains rectangular and protrudes below that border.
-        app.core.window.use_template = crate::config::is_cosmic_desktop();
+        configure_camera_window(&mut app.core, crate::config::is_cosmic_desktop());
 
         // Warm launches often finish camera enumeration before AppModel construction.
         // Install those results immediately so capture can start on the first loop.
@@ -910,11 +914,17 @@ impl cosmic::Application for AppModel {
         self.screen_height = height;
     }
 
-    // NOTE: `context_drawer` is deliberately not implemented. libcosmic renders
-    // that drawer as an iced overlay pinned to the top of the main view, which
-    // for this app — whose title bar is drawn *inside* the view — hid the window
-    // controls whenever the drawer opened (issue #565). `AppModel::view` builds
-    // the drawer itself instead, offset below the title bar.
+    fn context_drawer(&self) -> cosmic::widget::ContextDrawer<'_, Message> {
+        if self.pending_close {
+            return cosmic::widget::context_drawer_disabled();
+        }
+        match self.context_page {
+            ContextPage::Settings => self.settings_view(),
+            ContextPage::Filters => self.filters_view(),
+            ContextPage::Insights => self.insights_view(),
+            ContextPage::KeyBindings => keybind::key_bindings_page::view(self),
+        }
+    }
 
     /// Handle escape key - close any open drawers or pickers
     fn on_escape(&mut self) -> Task<cosmic::Action<Self::Message>> {
@@ -962,9 +972,8 @@ impl cosmic::Application for AppModel {
         }
 
         // Close context drawer if open (about, settings, filters)
-        if self.core.window.show_context {
-            self.core.window.show_context = false;
-            self.sync_audio_probe();
+        if self.core.show_context() {
+            self.handle_close_context_drawer();
             return Task::none();
         }
 
@@ -1576,7 +1585,7 @@ impl cosmic::Application for AppModel {
 
         // Update insights metrics every 500ms when the Insights drawer is open
         let insights_update_sub =
-            if self.context_page == ContextPage::Insights && self.core.window.show_context {
+            if self.context_page == ContextPage::Insights && self.core.show_context() {
                 let interval = std::time::Duration::from_millis(500);
                 cosmic::iced::time::every(interval).map(|_| Message::UpdateInsightsMetrics)
             } else {

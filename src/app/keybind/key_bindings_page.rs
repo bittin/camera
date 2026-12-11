@@ -6,11 +6,10 @@ use super::{Action, ActionCategory, format_keybind};
 use crate::app::state::{AppModel, Message};
 use crate::fl;
 use cosmic::Element;
-use cosmic::app::context_drawer;
 use cosmic::iced::{Alignment, Length};
-use cosmic::widget;
+use cosmic::widget::{self, ContextDrawer};
 
-pub fn view<'a>(app: &'a AppModel) -> context_drawer::ContextDrawer<'a, Message> {
+pub fn view(app: &AppModel) -> ContextDrawer<'_, Message> {
     let spacing = cosmic::theme::spacing();
     let mut column = widget::column::with_capacity(8).spacing(spacing.space_m);
 
@@ -54,7 +53,7 @@ pub fn view<'a>(app: &'a AppModel) -> context_drawer::ContextDrawer<'a, Message>
     );
 
     // Recording overlay — rendered above the list when active.
-    let body: Element<'a, Message> = if let Some(rec) = &app.recording_keybind {
+    let body: Element<'_, Message> = if let Some(rec) = &app.recording_keybind {
         let mut col = widget::column::with_capacity(4)
             .spacing(spacing.space_m)
             .push(widget::text::heading(fl!("keybindings-record-title")))
@@ -96,12 +95,9 @@ pub fn view<'a>(app: &'a AppModel) -> context_drawer::ContextDrawer<'a, Message>
         widget::scrollable(column).width(Length::Fill).into()
     };
 
-    context_drawer::context_drawer(
-        body,
-        Message::ToggleContextPage(crate::app::state::ContextPage::KeyBindings),
-    )
-    .title(fl!("keybindings-page-title"))
-    .actions(app.settings_back_button())
+    widget::context_drawer(body, Message::CloseContextDrawer)
+        .title(fl!("keybindings-page-title"))
+        .actions(app.settings_back_button())
 }
 
 fn has_override(app: &AppModel, action: Action) -> bool {

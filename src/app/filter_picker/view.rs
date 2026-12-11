@@ -7,13 +7,12 @@
 //! square aspect ratio for each preview.
 
 use super::square_container::square_container;
-use crate::app::state::{AppModel, ContextPage, FilterType, Message};
+use crate::app::state::{AppModel, FilterType, Message};
 use crate::app::video_widget::{self, VideoContentFit};
 use crate::fl;
 use cosmic::Element;
-use cosmic::app::context_drawer;
 use cosmic::iced::{Alignment, Background, Border, Color, Length};
-use cosmic::widget::{self, button};
+use cosmic::widget::{self, ContextDrawer, button};
 use std::sync::Arc;
 
 /// Spacing between filter thumbnails in grid
@@ -34,7 +33,7 @@ impl AppModel {
     /// Shows a grid of filter options with live camera preview thumbnails
     /// and filter names below each thumbnail. The grid is responsive and
     /// adapts to the drawer width while maintaining square thumbnails.
-    pub fn filters_view(&self) -> context_drawer::ContextDrawer<'_, Message> {
+    pub fn filters_view(&self) -> ContextDrawer<'_, Message> {
         // Define available filters
         let filters: Vec<FilterType> = vec![
             FilterType::Standard,
@@ -177,8 +176,7 @@ impl AppModel {
             .clip(true)
             .into();
 
-        context_drawer::context_drawer(content, Message::ToggleContextPage(ContextPage::Filters))
-            .title(fl!("filters-title"))
+        widget::context_drawer(content, Message::CloseContextDrawer).title(fl!("filters-title"))
     }
 
     /// Get placeholder color for a filter type
