@@ -222,16 +222,9 @@ impl<'a> From<SlideH<'a>> for cosmic::Element<'a, Message> {
     }
 }
 
-/// Transparent wrapper that publishes the carousel's resting inward-slide into
-/// the shared atomic at draw time, derived from its child's on-screen bounds.
-///
-/// The capture row mirrors the bottom bar's three-column shape,
-/// so its center container occupies exactly the bounds the mode carousel would.
-/// While the carousel is visible, it uses a separate atomic so Toolbox stays
-/// at its resting offset instead of following the live carousel's expansion.
-/// During recording the carousel is absent, so the shared offset can be primed
-/// directly. Layout and drawing are unchanged; only the atomic is updated as a
-/// side effect.
+/// Primes both side buttons of a three-column capture row with the carousel's
+/// resting slide. Use the same on-screen geometry for input and drawing, even
+/// when Iced queries a freshly rebuilt row before its first draw.
 pub struct SlidePrimer<'a> {
     child: cosmic::Element<'a, Message>,
     slide_shared: Arc<AtomicU32>,
@@ -242,6 +235,17 @@ impl<'a> SlidePrimer<'a> {
         Self {
             child,
             slide_shared,
+        }
+    }
+
+    fn prime(&self, layout: Layout<'_>) {
+        // three_col_row lays out [left, spring, center, spring, right].
+        // The center slot occupies the bounds the mode carousel would.
+        if let Some(center) = layout.children().nth(2) {
+            let slide =
+                crate::app::bottom_bar::mode_carousel::resting_button_slide(center.bounds());
+            self.slide_shared
+                .store(slide.to_bits(), std::sync::atomic::Ordering::Relaxed);
         }
     }
 }
@@ -286,13 +290,7 @@ impl<'a> Widget<Message, Theme, Renderer> for SlidePrimer<'a> {
         cursor: mouse::Cursor,
         viewport: &Rectangle,
     ) {
-        // Publish the resting slide computed from the center container's bounds
-        // (== the carousel's bounds) so the sibling SlideH buttons in this row
-        // read the correct offset. The row draws children left-to-right, so this
-        // runs before the photo button's SlideH in the same frame.
-        let slide = crate::app::bottom_bar::mode_carousel::resting_button_slide(layout.bounds());
-        self.slide_shared
-            .store(slide.to_bits(), std::sync::atomic::Ordering::Relaxed);
+        self.prime(layout);
         self.child
             .as_widget()
             .draw(tree, renderer, theme, style, layout, cursor, viewport);
@@ -309,6 +307,7 @@ impl<'a> Widget<Message, Theme, Renderer> for SlidePrimer<'a> {
         shell: &mut Shell<'_, Message>,
         viewport: &Rectangle,
     ) {
+        self.prime(layout);
         self.child.as_widget_mut().update(
             tree, event, layout, cursor, renderer, clipboard, shell, viewport,
         );
@@ -322,6 +321,7 @@ impl<'a> Widget<Message, Theme, Renderer> for SlidePrimer<'a> {
         viewport: &Rectangle,
         renderer: &Renderer,
     ) -> mouse::Interaction {
+        self.prime(layout);
         self.child
             .as_widget()
             .mouse_interaction(tree, layout, cursor, viewport, renderer)
