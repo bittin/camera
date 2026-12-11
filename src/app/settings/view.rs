@@ -7,10 +7,9 @@ use crate::config::{AppTheme, AudioEncoder, PhotoOutputFormat, TimelapseInterval
 use crate::constants::BitratePreset;
 use crate::fl;
 use cosmic::Element;
-use cosmic::app::context_drawer;
 use cosmic::iced::{Alignment, Length};
-use cosmic::widget;
 use cosmic::widget::icon;
+use cosmic::widget::{self, ContextDrawer};
 
 /// Theme-aware disabled text style (greyed out).
 fn disabled_text_style(theme: &cosmic::Theme) -> cosmic::iced::widget::text::Style {
@@ -129,7 +128,7 @@ impl AppModel {
     /// is a focused list reached from it with a back button. Keeping the root
     /// short avoids the single long scroll that used to make About/Insights
     /// inherit its scroll position.
-    pub fn settings_view(&self) -> context_drawer::ContextDrawer<'_, Message> {
+    pub fn settings_view(&self) -> ContextDrawer<'_, Message> {
         match self.settings_page {
             SettingsPage::Root => self.settings_root_view(),
             SettingsPage::Camera => self.settings_subpage(fl!("camera"), self.camera_sections()),
@@ -168,7 +167,7 @@ impl AppModel {
     /// Top-level Settings menu: the theme picker, a list of camera categories
     /// that drill into focused sub-pages, and links to Insights, Shortcuts,
     /// Bug reports, and About.
-    fn settings_root_view(&self) -> context_drawer::ContextDrawer<'_, Message> {
+    fn settings_root_view(&self) -> ContextDrawer<'_, Message> {
         // Theme index (System = 0, Dark = 1, Light = 2)
         let current_theme_index = match self.config.app_theme {
             AppTheme::System => 0,
@@ -243,8 +242,7 @@ impl AppModel {
         ])
         .into();
 
-        context_drawer::context_drawer(content, Message::ToggleContextPage(ContextPage::Settings))
-            .title(fl!("settings-title"))
+        widget::context_drawer(content, Message::CloseContextDrawer).title(fl!("settings-title"))
     }
 
     /// Wrap a sub-page's sections in a context drawer titled `title`, with a
@@ -253,17 +251,17 @@ impl AppModel {
         &'a self,
         title: String,
         sections: Vec<Element<'a, Message>>,
-    ) -> context_drawer::ContextDrawer<'a, Message> {
+    ) -> ContextDrawer<'a, Message> {
         let content: Element<'a, Message> = widget::settings::view_column(sections).into();
-        context_drawer::context_drawer(content, Message::ToggleContextPage(ContextPage::Settings))
+        widget::context_drawer(content, Message::CloseContextDrawer)
             .title(title)
             .actions(self.settings_back_button())
     }
 
     /// About sub-page: the standard COSMIC about panel with a back button.
-    fn settings_about_view(&self) -> context_drawer::ContextDrawer<'_, Message> {
+    fn settings_about_view(&self) -> ContextDrawer<'_, Message> {
         let about = widget::about(&self.about, |url| Message::LaunchUrl(url.to_string()));
-        context_drawer::context_drawer(about, Message::ToggleContextPage(ContextPage::Settings))
+        widget::context_drawer(about, Message::CloseContextDrawer)
             .title(fl!("about"))
             .actions(self.settings_back_button())
     }

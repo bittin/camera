@@ -641,7 +641,7 @@ impl Default for PhotoProcessingGate {
 pub struct AppModel {
     /// Application state which is managed by the COSMIC runtime.
     pub core: cosmic::Core,
-    /// Display a context drawer with the designated page if defined.
+    /// Page to display in the Camera context drawer.
     pub context_page: ContextPage,
     /// Which settings sub-page is shown while the Settings drawer is open.
     pub settings_page: SettingsPage,
@@ -1453,6 +1453,7 @@ pub enum Message {
     LaunchUrl(String),
     /// Toggle context drawer page (Settings, Insights, ...)
     ToggleContextPage(ContextPage),
+    CloseContextDrawer,
     /// Navigate to a settings sub-page within the Settings drawer.
     OpenSettingsPage(SettingsPage),
     /// Toggle format picker visibility
@@ -1986,8 +1987,7 @@ impl AppModel {
     /// might change `record_audio`, the selected device, the recording
     /// state, or the settings-drawer visibility.
     pub fn sync_audio_probe(&mut self) {
-        let drawer_open =
-            self.context_page == ContextPage::Settings && self.core.window.show_context;
+        let drawer_open = self.context_page == ContextPage::Settings && self.core.show_context();
         let want = drawer_open && self.config.record_audio && !self.recording.is_recording();
 
         let selected_device = self

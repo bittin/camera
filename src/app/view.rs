@@ -166,10 +166,6 @@ const MOON_OFF_ICON: &[u8] = include_bytes!("../../resources/button_icons/moon-o
 /// Camera tilt/motor control icon SVG
 const CAMERA_TILT_ICON: &[u8] = include_bytes!("../../resources/button_icons/camera-tilt.svg");
 
-/// Gap left between the context drawer and the window's right/bottom edges.
-/// Matches the 8 px inset libcosmic uses for its own context-drawer overlay.
-const CONTEXT_DRAWER_INSET: u16 = 8;
-
 /// Burst mode progress bar dimensions
 const BURST_MODE_PROGRESS_BAR_WIDTH: f32 = 200.0;
 const BURST_MODE_PROGRESS_BAR_HEIGHT: f32 = 8.0;
@@ -971,12 +967,6 @@ impl AppModel {
             main_stack = main_stack.push(self.build_tools_menu());
         }
 
-        // Context drawer (Settings, Filters, Insights, Shortcuts) last, so it
-        // sits above every other overlay.
-        if self.core.window.show_context {
-            main_stack = main_stack.push(self.build_context_drawer());
-        }
-
         // Wrap everything in the window background container. This is the single
         // layer that paints the app's window background — see [`window_bg_style`]
         // — so with COSMIC's window frosting on it is translucent and the
@@ -987,93 +977,6 @@ impl AppModel {
             .height(Length::Fill)
             .style(window_bg_style)
             .into()
-    }
-
-    /// Width of the context drawer pane.
-    ///
-    /// Mirrors libcosmic's `Core::context_width`, which is crate-private: it
-    /// reserves 360 px of content (plus 8 px padding) for the main view and
-    /// clamps the drawer to 344..=480 px.
-    fn context_drawer_width(&self) -> f32 {
-        (self.screen_width - (360.0 + 8.0)).clamp(344.0, 480.0)
-    }
-
-    /// Reserve vertical title-bar space only while the title bar is horizontal.
-    fn context_drawer_top_inset(layout: crate::app::bar_layout::BarLayout) -> f32 {
-        if layout.quarter != crate::app::bar_layout::Quarter::None {
-            0.0
-        } else {
-            TOP_BAR_HEIGHT
-        }
-    }
-
-    /// Keep drawers on their standard right edge unless automatic display
-    /// orientation moved the vertical title bar there. A manual control-bar
-    /// position must not move drawers along with it.
-    fn context_drawer_aligns_right(&self, layout: crate::app::bar_layout::BarLayout) -> bool {
-        self.config.controls_position != crate::config::ControlsPosition::Bottom
-            || layout.top_bar != crate::app::bar_layout::Edge::Right
-    }
-
-    /// Build the context drawer (Settings, Filters, Insights, Shortcuts) as a
-    /// view-level overlay.
-    ///
-    /// libcosmic would normally render this for us from
-    /// `Application::context_drawer`, but it pins the drawer to the top of the
-    /// main view as an iced overlay. This app draws its title bar *inside* that
-    /// view, so the drawer swallowed the window controls whenever it opened
-    /// (issue #565). Building it here lets the pane start below
-    /// [`TOP_BAR_HEIGHT`], leaving the title bar visible and clickable.
-    fn build_context_drawer(&self) -> Element<'_, Message> {
-        use crate::app::state::ContextPage;
-
-        let drawer = match self.context_page {
-            ContextPage::Settings => self.settings_view(),
-            ContextPage::Filters => self.filters_view(),
-            ContextPage::Insights => self.insights_view(),
-            ContextPage::KeyBindings => crate::app::keybind::key_bindings_page::view(self),
-        };
-
-        let width = self.context_drawer_width();
-        let pane = widget::ContextDrawer::new_inner_overlay(
-            drawer.title,
-            drawer.actions,
-            drawer.header,
-            drawer.footer,
-            drawer.content,
-            drawer.on_close,
-            width,
-            // Opaque pane: it floats over the live preview, exactly as
-            // libcosmic's own overlay drawer does.
-            true,
-        );
-
-        // Swallow presses that land on the pane so they don't reach the preview
-        // underneath — the same guard the picker overlays use.
-        let pane = widget::mouse_area(
-            widget::container(pane)
-                .width(Length::Fixed(width))
-                .height(Length::Fill),
-        )
-        .on_press(Message::Noop);
-
-        let spring = widget::space::horizontal().width(Length::Fill);
-        let layout = self.controls_bar_layout();
-        let row = if self.context_drawer_aligns_right(layout) {
-            widget::Row::new().push(spring).push(pane)
-        } else {
-            widget::Row::new().push(pane).push(spring)
-        };
-
-        widget::container(row.padding([
-            Self::context_drawer_top_inset(layout) as u16,
-            CONTEXT_DRAWER_INSET,
-            CONTEXT_DRAWER_INSET,
-            0,
-        ]))
-        .width(Length::Fill)
-        .height(Length::Fill)
-        .into()
     }
 
     /// Reuse the recording lane's slots for idle capture controls, keeping
@@ -2781,43 +2684,48 @@ mod bar_insets_tests {
     use crate::backends::display_orientation::DisplayOrientation;
 
     #[test]
-    fn context_drawer_only_reserves_the_horizontal_title_bar() {
-        assert_eq!(
-            AppModel::context_drawer_top_inset(bar_layout(DisplayOrientation::Rotate0)),
-            TOP_BAR_HEIGHT
-        );
-        assert_eq!(
-            AppModel::context_drawer_top_inset(bar_layout(DisplayOrientation::Rotate180)),
-            TOP_BAR_HEIGHT
-        );
-        assert_eq!(
-            AppModel::context_drawer_top_inset(bar_layout(DisplayOrientation::Rotate90)),
-            0.0
-        );
-        assert_eq!(
-            AppModel::context_drawer_top_inset(bar_layout(DisplayOrientation::Rotate270)),
-            0.0
-        );
-    }
-
-    #[test]
-    fn context_drawer_stays_opposite_a_side_title_bar() {
-        let m = AppModel::default();
-        assert!(m.context_drawer_aligns_right(bar_layout(DisplayOrientation::Rotate270)));
-        assert!(!m.context_drawer_aligns_right(bar_layout(DisplayOrientation::Rotate90)));
-    }
-
-    #[test]
-    fn manual_left_controls_keep_context_drawers_on_the_right() {
-        let m = AppModel {
-            config: crate::config::Config {
-                controls_position: crate::config::ControlsPosition::Left,
-                ..Default::default()
-            },
-            ..Default::default()
+    fn camera_window_renders_the_native_drawer_when_opened() {
+        use crate::app::state::ContextPage;
+        use cosmic::app::cosmic::Cosmic;
+        use cosmic::iced::advanced::{
+            Layout,
+            widget::{Id, Operation},
         };
 
-        assert!(m.context_drawer_aligns_right(m.controls_bar_layout()));
+        #[derive(Default)]
+        struct FindDrawer(bool);
+        impl Operation for FindDrawer {
+            fn traverse(&mut self, visit: &mut dyn FnMut(&mut dyn Operation)) {
+                visit(self);
+            }
+
+            fn container(&mut self, id: Option<&Id>, _: cosmic::iced::Rectangle) {
+                self.0 |= id == Some(&Id::new("COSMIC_context_drawer"));
+            }
+        }
+
+        gstreamer::init().unwrap();
+        let renderer = renderer();
+        let id = cosmic::iced::window::Id::unique();
+        let mut model = AppModel::default();
+        model.core.set_main_window_id(Some(id));
+        super::super::configure_camera_window(&mut model.core, false);
+        drop(model.handle_toggle_context_page(ContextPage::Settings));
+        let window = Cosmic::new(model);
+        let mut view = window.view(id);
+        let mut tree = Tree::new(view.as_widget());
+        let node = view.as_widget_mut().layout(
+            &mut tree,
+            &renderer,
+            &layout::Limits::new(Size::ZERO, Size::new(720.0, 360.0)),
+        );
+        let mut drawer = FindDrawer::default();
+        view.as_widget_mut()
+            .operate(&mut tree, Layout::new(&node), &renderer, &mut drawer);
+        assert!(
+            drawer.0,
+            "opening Settings must mount libcosmic's animated drawer"
+        );
     }
 
     #[test]
